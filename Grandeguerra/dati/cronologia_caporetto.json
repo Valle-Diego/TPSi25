@@ -1,0 +1,150 @@
+
+{
+  "battaglia_caporetto": {
+    "nome_alternativo": "Dodicesima battaglia dell'Isonzo",
+    "periodo": {
+      "inizio": "24 ottobre 1917",
+      "fine_della_ritirata": "9 novembre 1917",
+      "durata_giorni": 17
+    },
+    "eserciti": {
+      "italia": {
+        "comandante_supremo": "Luigi Cadorna",
+        "comandante_seconda_armata": "Luigi Capello",
+        "armata_principale": "2ª Armata",
+        "forze": "Truppe italiane sul fronte dell'Isonzo"
+      },
+      "austro_tedeschi": {
+        "comandante_14_armata": "Otto von Below",
+        "comandante_austro_ungarico": "Svetozar Boroević",
+        "forze": "Truppe tedesche e austro-ungariche",
+        "strategia": "Attacco concentrato, infiltrazione e aggiramento delle linee italiane"
+      }
+    },
+    "cronologia_movimenti": [
+      {
+        "data": "24 ottobre 1917",
+        "luogo": "Plezzo, Tolmino e Caporetto",
+        "movimento": "Inizio dell'offensiva austro-tedesca",
+        "azione": "Bombardamento con artiglieria e gas tossici, seguito dall'attacco della fanteria",
+        "risultato": "Sfondamento di diversi settori italiani"
+      },
+      {
+        "data": "25 ottobre 1917",
+        "luogo": "Valle dell'Isonzo",
+        "movimento": "Avanzata delle truppe austro-tedesche",
+        "azione": "Superamento di numerose posizioni difensive italiane",
+        "risultato": "Disgregazione di reparti della 2ª Armata"
+      },
+      {
+        "data": "26 ottobre 1917",
+        "luogo": "Caporetto e Valli del Natisone",
+        "movimento": "Avanzata verso le retrovie italiane",
+        "azione": "Aggiramento delle difese e interruzione delle comunicazioni",
+        "risultato": "Ritirata italiana sempre più difficile"
+      },
+      {
+        "data": "27 ottobre 1917",
+        "luogo": "Cividale del Friuli",
+        "movimento": "Avanzata nemica verso la pianura friulana",
+        "azione": "Ripiegamento delle truppe italiane",
+        "risultato": "Perdita di importanti posizioni"
+      },
+      {
+        "data": "28 ottobre 1917",
+        "luogo": "Udine",
+        "movimento": "Ingresso delle forze austro-tedesche",
+        "azione": "Abbandono della città da parte dei comandi italiani",
+        "risultato": "Perdita del principale centro di comando italiano nella zona"
+      },
+      {
+        "data": "29-31 ottobre 1917",
+        "luogo": "Tagliamento",
+        "movimento": "Ripiegamento italiano verso ovest",
+        "azione": "Tentativo di organizzare una nuova linea difensiva",
+        "risultato": "Attraversamento del fiume da parte di numerosi reparti"
+      },
+      {
+        "data": "1-4 novembre 1917",
+        "luogo": "Pianura veneta e Monte Grappa",
+        "movimento": "Ritirata verso il Piave",
+        "azione": "Riorganizzazione delle difese italiane",
+        "risultato": "Preparazione della resistenza"
+      },
+      {
+        "data": "6-9 novembre 1917",
+        "luogo": "Fiume Piave",
+        "movimento": "Completamento del ripiegamento",
+        "azione": "Consolidamento delle nuove linee difensive",
+        "risultato": "Stabilizzazione del fronte italiano"
+      }
+    ],
+    "geografia": {
+      "fiumi": [
+        "Isonzo",
+        "Natisone",
+        "Torre",
+        "Tagliamento",
+        "Piave"
+      ],
+      "valli": [
+        "Valle dell'Isonzo",
+        "Valle di Plezzo",
+        "Valle di Tolmino",
+        "Valli del Natisone",
+        "Valle del Judrio"
+      ],
+      "montagne": [
+        "Monte Nero",
+        "Monte Mrzli",
+        "Monte Vodil",
+        "Monte Kolovrat",
+        "Monte Matajur",
+        "Monte Stol",
+        "Monte Rombon",
+        "Monte Grappa"
+      ],
+      "localita": [
+        "Plezzo",
+        "Tolmino",
+        "Caporetto",
+        "Cividale del Friuli",
+        "Udine",
+        "Gemona",
+        "Codroipo",
+        "Ponte della Delizia",
+        "Conegliano",
+        "Vittorio Veneto"
+      ]
+    },
+    "perdite_italiane": {
+      "morti": 10000,
+      "feriti": 30000,
+      "prigionieri": 265000,
+      "dispersi_e_sbandati": "Decine di migliaia",
+      "nota": "Cifre indicative riferite alla rotta di Caporetto e alla ritirata"
+    },
+    "perdite_materiali": {
+      "pezzi_artiglieria": 5000,
+      "fucili": 300000,
+      "mitragliatrici": 3000,
+      "altri_materiali": [
+        "Munizioni",
+        "Automezzi",
+        "Carriaggi",
+        "Materiale ferroviario",
+        "Equipaggiamenti militari",
+        "Viveri e depositi"
+      ],
+      "nota": "Stime dei materiali persi, abbandonati o distrutti durante la ritirata"
+    },
+    "conseguenze": [
+      "Perdita del Friuli",
+      "Occupazione di Udine",
+      "Riorganizzazione dell'esercito italiano",
+      "Sostituzione di Luigi Cadorna con Armando Diaz",
+      "Riorganizzazione della difesa sul Piave",
+      "Maggiore cooperazione con gli alleati"
+    ]
+  }
+}
