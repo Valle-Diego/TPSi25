@@ -1,195 +1,22 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="La Grande Guerra: percorso storico interattivo sulla Prima Guerra Mondiale e sulla battaglia di Caporetto.">
-  <title>La Grande Guerra | 1914—1918</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Web app didattica sulla Prima Guerra Mondiale e la battaglia di Caporetto.">
+  <title>La Grande Guerra — 1914–1918</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <script src="./js/app.js" defer></script>
 </head>
 <body>
-  <aside class="sidebar" id="sidebar">
-    <a class="brand" href="#inizio" aria-label="La Grande Guerra, pagina iniziale">
-      <span class="brand-mark">1914<br>18</span>
-      <span><strong>LA GRANDE GUERRA</strong><small>STORIA INTERATTIVA</small></span>
-    </a>
-    <div class="nav-label">ESPLORA</div>
-    <nav class="navigation" aria-label="Navigazione principale">
-      <a href="#inizio" class="nav-link active" data-section="inizio"><span>01</span> Panoramica</a>
-      <a href="#contesto" class="nav-link" data-section="contesto"><span>02</span> Il conflitto</a>
-      <a href="#statistiche" class="nav-link" data-section="statistiche"><span>03</span> I numeri della guerra</a>
-      <a href="#caporetto" class="nav-link" data-section="caporetto"><span>04</span> Caporetto</a>
-      <a href="#cartine" class="nav-link" data-section="cartine"><span>05</span> Le cartine</a>
-      <a href="#fonti" class="nav-link" data-section="fonti"><span>06</span> Fonti</a>
-    </nav>
-    <div class="sidebar-bottom">
-      <span class="status-dot"></span> Archivio didattico
-      <small>Un percorso tra il 1914 e il 1918</small>
-    </div>
-  </aside>
-
-  <main class="main-content">
-    <header class="topbar">
-      <button class="menu-toggle" id="menuToggle" aria-label="Apri il menu">☰</button>
-      <span class="topbar-kicker">ATLANTE STORICO DIGITALE</span>
-      <span class="topbar-date">1914 <i>—</i> 1918</span>
-    </header>
-
-    <section class="hero" id="inizio">
-      <div class="hero-image"></div>
-      <div class="hero-content">
-        <p class="eyebrow light">1914 — 1918 · IL PRIMO CONFLITTO MONDIALE</p>
-        <h1>La Grande<br><em>Guerra.</em></h1>
-        <p class="hero-description">Un viaggio interattivo attraverso il conflitto che trasformò l'Europa. Dalle alleanze alla guerra di trincea, fino alla rotta di Caporetto.</p>
-        <a class="hero-button" href="#contesto">INIZIA IL PERCORSO <span>↘</span></a>
-      </div>
-      <div class="hero-caption">FRONTE ITALIANO · 1917</div>
-    </section>
-
-    <section class="section intro-section" id="contesto">
-      <div class="section-heading">
-        <p class="eyebrow">01 / IL CONFLITTO</p>
-        <h2>Un mondo in guerra.</h2>
-        <p>La Prima Guerra Mondiale ebbe inizio il 28 luglio 1914 e terminò l'11 novembre 1918. Il conflitto coinvolse potenze di diversi continenti e cambiò profondamente gli equilibri politici europei.</p>
-      </div>
-      <div class="fact-grid" id="dateFacts">
-        <article class="fact-card"><span>INIZIO DELLA GUERRA</span><strong>28 luglio 1914</strong><small>Inizio del conflitto</small></article>
-        <article class="fact-card"><span>ITALIA IN GUERRA</span><strong>24 maggio 1915</strong><small>Ingresso a fianco dell'Intesa</small></article>
-        <article class="fact-card"><span>FINE DEL CONFLITTO</span><strong>11 novembre 1918</strong><small>Armistizio</small></article>
-      </div>
-      <div class="two-columns context-columns">
-        <article class="editorial-card">
-          <p class="eyebrow">GLI SCHIERAMENTI</p>
-          <h3>Due grandi alleanze.</h3>
-          <div class="alliance alliance-intesa"><span class="alliance-symbol"></span><div><strong>Triplice Intesa</strong><p id="intesaList">Francia, Regno Unito, Russia; successivamente Italia e Stati Uniti.</p></div></div>
-          <div class="alliance alliance-central"><span class="alliance-symbol"></span><div><strong>Potenze centrali</strong><p id="centralList">Germania, Austria-Ungheria, Impero Ottomano e Bulgaria.</p></div></div>
-        </article>
-        <article class="editorial-card quote-card">
-          <span class="quote-mark">“</span>
-          <h3>Una guerra di dimensioni mai viste prima.</h3>
-          <p>Trincee, artiglieria, mitragliatrici, aerei e armi chimiche cambiarono il modo di combattere.</p>
-          <span class="quote-source">CARATTERISTICHE DEL CONFLITTO</span>
-        </article>
-      </div>
-      <div class="subheading-row"><div><p class="eyebrow">LE TAPPE PRINCIPALI</p><h3>Quattro anni decisivi.</h3></div><span class="small-note">Seleziona una battaglia</span></div>
-      <div class="battle-list" id="battleList"></div>
-    </section>
-
-    <section class="section stats-section" id="statistiche">
-      <div class="section-heading">
-        <p class="eyebrow">02 / I NUMERI DELLA GUERRA</p>
-        <h2>Il costo umano<br>del conflitto.</h2>
-        <p>I dati permettono di confrontare le dimensioni della mobilitazione militare e le perdite registrate nei diversi Paesi.</p>
-      </div>
-      <div class="stat-highlight-grid" id="globalStats">
-        <article class="stat-highlight"><span>SOLDATI MOBILITATI</span><strong id="mobilitati">—</strong><small>Totale riportato nel dataset</small></article>
-        <article class="stat-highlight"><span>SOLDATI MORTI</span><strong id="morti">—</strong><small>Totale riportato nel dataset</small></article>
-        <article class="stat-highlight"><span>SOLDATI FERITI</span><strong id="feriti">—</strong><small>Totale riportato nel dataset</small></article>
-        <article class="stat-highlight"><span>PRIGIONIERI E DISPERSI</span><strong id="prigionieri">—</strong><small>Totale riportato nel dataset</small></article>
-      </div>
-      <div class="chart-panel">
-        <div class="panel-heading"><div><p class="eyebrow">CONFRONTO TRA PAESI</p><h3>Mobilitazione e perdite</h3></div><label class="select-wrap">Visualizza
-          <select id="metricSelect" aria-label="Seleziona la statistica"><option value="soldati_mobilitati">Soldati mobilitati</option><option value="morti">Morti</option><option value="feriti">Feriti</option><option value="prigionieri_dispersi">Prigionieri e dispersi</option></select>
-        </label></div>
-        <div class="chart-wrap"><canvas id="countryChart" aria-label="Grafico comparativo tra i paesi" role="img"></canvas></div>
-        <p class="chart-note">Valori riportati nel file dati1GM.json. Le cifre sono quelle presenti nel dataset fornito.</p>
-      </div>
-      <div class="table-panel">
-        <div class="panel-heading"><div><p class="eyebrow">DATI DI DETTAGLIO</p><h3>Confronta i Paesi</h3></div><label class="select-wrap">Schieramento
-          <select id="allianceFilter" aria-label="Filtra per schieramento"><option value="tutti">Tutti</option><option value="Intesa">Intesa</option><option value="Potenze centrali">Potenze centrali</option></select>
-        </label></div>
-        <div class="table-scroll"><table><thead><tr><th>Paese</th><th>Alleanza</th><th>Mobilitati</th><th>Morti</th><th>Feriti</th><th>Prigionieri / dispersi</th></tr></thead><tbody id="countryTable"></tbody></table></div>
-      </div>
-      <div class="note-strip"><strong>Nota di lettura</strong><p>I dati generali sono una raccolta statistica del file fornito. Le stime possono variare a seconda delle fonti e dei criteri di conteggio.</p></div>
-    </section>
-
-    <section class="section caporetto-section" id="caporetto">
-      <div class="section-heading">
-        <p class="eyebrow">03 / APPROFONDIMENTO</p>
-        <h2>Caporetto.<br><em>La rotta e la ritirata.</em></h2>
-        <p>La dodicesima battaglia dell'Isonzo iniziò il 24 ottobre 1917. L'offensiva austro-tedesca sfondò le linee italiane e costrinse l'esercito a una lunga ritirata verso il Piave.</p>
-      </div>
-      <div class="caporetto-banner">
-        <img src="immagini/caporetto.jpg" alt="Cartina storica della battaglia di Caporetto con le direttrici degli attacchi">
-        <div class="banner-caption"><span>CARTINA STORICA</span><strong>Il fronte e i movimenti delle truppe</strong></div>
-      </div>
-      <div class="caporetto-facts" id="caporettoFacts">
-        <article><span>INIZIO</span><strong>24 ottobre 1917</strong></article>
-        <article><span>COMPLETAMENTO DELLA RITIRATA</span><strong>9 novembre 1917</strong></article>
-        <article><span>COMANDANTE ITALIANO</span><strong>Luigi Cadorna</strong></article>
-        <article><span>COMANDANTE 14ª ARMATA</span><strong>Otto von Below</strong></article>
-      </div>
-      <div class="two-columns commanders">
-        <article class="editorial-card"><p class="eyebrow">ESERCITO ITALIANO</p><h3>La difesa italiana</h3><p>Il comando supremo era affidato a Luigi Cadorna; Luigi Capello comandava la 2ª Armata, principale forza italiana coinvolta nel settore.</p></article>
-        <article class="editorial-card"><p class="eyebrow">ESERCITI AUSTRO-TEDESCHI</p><h3>L'offensiva</h3><p>Le forze tedesche e austro-ungariche adottarono un attacco concentrato, basato su infiltrazione e aggiramento delle linee italiane.</p></article>
-      </div>
-
-      <div class="timeline-heading"><div><p class="eyebrow">LA SEQUENZA DEGLI EVENTI</p><h3>Segui la ritirata.</h3><p>Seleziona una data per leggere il movimento e il suo risultato.</p></div>
-        <label class="select-wrap">Evento
-          <select id="eventSelect" aria-label="Seleziona un evento della cronologia"></select>
-        </label>
-      </div>
-      <div class="timeline-layout">
-        <div class="timeline-list" id="timelineList"></div>
-        <article class="event-detail" id="eventDetail" aria-live="polite">
-          <span class="event-date" id="eventDate">24 ottobre 1917</span>
-          <h3 id="eventPlace">Plezzo, Tolmino e Caporetto</h3>
-          <p class="event-label">MOVIMENTO</p><p id="eventMovement"></p>
-          <p class="event-label">AZIONE</p><p id="eventAction"></p>
-          <div class="result-box"><span>RISULTATO</span><p id="eventResult"></p></div>
-        </article>
-      </div>
-
-      <div class="subheading-row losses-heading"><div><p class="eyebrow">IL BILANCIO DELLA ROTTA</p><h3>Perdite italiane a Caporetto.</h3></div><span class="small-note">Cifre indicative del dataset</span></div>
-      <div class="loss-grid" id="lossGrid">
-        <article><span>MORTI</span><strong id="capMorti">—</strong></article>
-        <article><span>FERITI</span><strong id="capFeriti">—</strong></article>
-        <article><span>PRIGIONIERI</span><strong id="capPrigionieri">—</strong></article>
-        <article><span>PEZZI D'ARTIGLIERIA</span><strong id="artiglieria">—</strong></article>
-        <article><span>FUCILI</span><strong id="fucili">—</strong></article>
-        <article><span>MITRAGLIATRICI</span><strong id="mitragliatrici">—</strong></article>
-      </div>
-      <div class="note-strip warning-strip"><strong>Attenzione alle stime</strong><p>Il file cronologia_caporetto.json definisce le perdite come cifre indicative riferite alla rotta e alla ritirata. Le perdite materiali sono stime di materiali persi, abbandonati o distrutti.</p></div>
-      <div class="subheading-row"><div><p class="eyebrow">DOPO LA SCONFITTA</p><h3>Le conseguenze.</h3></div></div>
-      <ul class="consequence-list" id="consequenceList"></ul>
-    </section>
-
-    <section class="section maps-section" id="cartine">
-      <div class="section-heading">
-        <p class="eyebrow">04 / ATLANTE VISIVO</p>
-        <h2>Leggere il territorio.</h2>
-        <p>Tre rappresentazioni visive per osservare lo sfondamento del fronte, le direttrici dell'avanzata e la ritirata italiana.</p>
-      </div>
-      <div class="map-gallery">
-        <figure class="map-card map-wide"><img src="immagini/offensiva_caporetto.jpeg" alt="Cartina dell'offensiva di Caporetto e dell'avanzata verso il Piave"><figcaption><span>01 / VISIONE D'INSIEME</span><strong>L'avanzata austro-tedesca verso la pianura veneta</strong></figcaption></figure>
-        <figure class="map-card"><img src="immagini/ritirata_caporetto.jpg" alt="Cartina illustrata dei movimenti tra Plezzo, Saga e Caporetto"><figcaption><span>02 / SETTORE DELL'ISONZO</span><strong>La direttrice Plezzo–Caporetto</strong></figcaption></figure>
-        <figure class="map-card"><img src="immagini/caporetto.jpg" alt="Cartina militare dettagliata del fronte di Caporetto"><figcaption><span>03 / DETTAGLIO OPERATIVO</span><strong>Attacchi, linee difensive e ripiegamenti</strong></figcaption></figure>
-      </div>
-      <p class="chart-note">Le immagini sono cartine storiche fornite insieme ai materiali del progetto. Le frecce e le indicazioni vanno interpretate secondo le rispettive legende originali.</p>
-    </section>
-
-    <section class="section sources-section" id="fonti">
-      <div class="section-heading">
-        <p class="eyebrow">05 / APPROFONDIMENTI</p>
-        <h2>Fonti e materiali.</h2>
-        <p>I dati e le immagini di questa applicazione provengono dai materiali forniti per il progetto e dalle fonti storiche indicate nella consegna.</p>
-      </div>
-      <div class="source-list">
-        <a href="https://www.artericerca.com/Pubblicazioni/La%20Battaglia%20di%20Caporetto%201917.htm" target="_blank" rel="noopener"><span>01</span><div><strong>Arte Ricerca — La battaglia di Caporetto 1917</strong><small>Approfondimento storico e cartine</small></div><b>↗</b></a>
-        <a href="https://www.loc.gov/" target="_blank" rel="noopener"><span>02</span><div><strong>Library of Congress</strong><small>Materiali storici e dati sulla mobilitazione e sulle perdite</small></div><b>↗</b></a>
-        <a href="https://www.britannica.com/event/World-War-I" target="_blank" rel="noopener"><span>03</span><div><strong>Encyclopaedia Britannica — World War I</strong><small>Inquadramento storico e perdite della guerra</small></div><b>↗</b></a>
-        <a href="https://encyclopedia.ushmm.org/" target="_blank" rel="noopener"><span>04</span><div><strong>United States Holocaust Memorial Museum</strong><small>Contesto storico della Prima Guerra Mondiale</small></div><b>↗</b></a>
-      </div>
-      <div class="data-files"><p class="eyebrow">DATASET DEL PROGETTO</p><span>dati1GM.json</span><span>morti1GM.json</span><span>cronologia_caporetto.json</span></div>
-    </section>
-
-    <footer class="footer"><span>LA GRANDE GUERRA · 1914—1918</span><span>PROGETTO DIDATTICO INTERATTIVO</span><a href="#inizio">TORNA ALL'INIZIO ↑</a></footer>
+  <header class="topbar"><a class="brand" href="#inizio">LA GRANDE GUERRA <span>1914 — 1918</span></a><nav aria-label="Navigazione principale"><a href="#guerra">La guerra</a><a href="#dati">I numeri</a><a href="#caporetto">Caporetto</a><a href="#fonti">Fonti</a></nav></header>
+  <main>
+    <section class="hero" id="inizio"><div class="hero-copy"><p class="eyebrow">Storia · dati · battaglie</p><h1>La Grande<br><em>Guerra</em></h1><p>Un percorso interattivo attraverso il primo conflitto mondiale, i suoi numeri e la ritirata di Caporetto.</p><a class="button" href="#guerra">Esplora il percorso <span>↓</span></a></div><div class="hero-image" role="img" aria-label="Carta storica dei movimenti delle truppe"><span>IL FRONTE ITALIANO · 1917</span></div></section>
+    <section class="intro section" id="guerra"><div class="section-heading"><p class="eyebrow">01 / Il conflitto</p><h2>Una guerra che<br><em>cambiò il mondo</em></h2></div><div class="intro-content" id="overview"><p class="loading">Caricamento dei dati…</p></div></section>
+    <section class="stats section" id="dati"><div class="section-heading"><p class="eyebrow">02 / Il costo umano</p><h2>La guerra<br><em>in numeri</em></h2></div><div id="global-stats" class="stat-grid"></div><div class="chart-head"><h3>Mobilitati e perdite per Paese</h3><label for="alleanza">Schieramento <select id="alleanza"><option value="Tutti">Tutti</option><option value="Intesa">Intesa</option><option value="Potenze centrali">Potenze centrali</option></select></label></div><div id="country-chart" class="country-chart" aria-live="polite"></div><p class="note">I dati sono stime storiche raccolte nei file del progetto. Le categorie di perdita possono sovrapporsi o seguire criteri diversi secondo le fonti.</p></section>
+    <section class="caporetto section" id="caporetto"><div class="section-heading"><p class="eyebrow">03 / Fronte italiano</p><h2>La ritirata<br><em>di Caporetto</em></h2><p id="cap-intro"></p></div><div class="map-gallery" id="maps"></div><div class="timeline-head"><h3>Dal 24 ottobre al 9 novembre 1917</h3><label for="evento">Tappa <select id="evento"></select></label></div><article id="event-detail" class="event-detail"></article><div class="losses" id="losses"></div></section>
+    <section class="sources section" id="fonti"><p class="eyebrow">04 / Approfondimenti</p><h2>Fonti e<br><em>materiali</em></h2><p>Le statistiche e la cronologia visualizzate provengono dai tre file JSON allegati al progetto. Per l'inquadramento storico della battaglia:</p><a href="https://www.artericerca.com/Pubblicazioni/La%20Battaglia%20di%20Caporetto%201917.htm" target="_blank" rel="noopener noreferrer">La Battaglia di Caporetto 1917 — ArteRicerca ↗</a><p class="small">Altri riferimenti indicati nel progetto originale: Library of Congress; Encyclopaedia Britannica; United States Holocaust Memorial Museum.</p></section>
   </main>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="js/app.js"></script>
+  <footer><span>LA GRANDE GUERRA · 1914—1918</span><a href="#inizio">Torna all'inizio ↑</a></footer>
 </body>
 </html>

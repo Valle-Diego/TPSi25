@@ -1,127 +1,46 @@
-import { caricaDatiGenerali } from "./servizi/datiService.js";
-import { caricaPerdite } from "./servizi/perditeService.js";
-import { caricaCaporetto } from "./servizi/caporettoService.js";
-import { creaGraficoPaesi } from "./componenti/grafici.js";
-import { creaCronologia } from "./componenti/cronologia.js";
-import { formattaNumero, mostraErrore } from "./componenti/formattazione.js";
-
-let datiGenerali;
-let datiPerdite;
-let datiCaporetto;
-
-function inserisciTesto(id, valore) {
-  document.getElementById(id).textContent = formattaNumero(valore);
-}
-
-function mostraDate(dati) {
-  const date = dati.prima_guerra_mondiale.date;
-  const elementi = [
-    ["INIZIO DELLA GUERRA", date.inizio_guerra, "Inizio del conflitto"],
-    ["ITALIA IN GUERRA", date.ingresso_italia, "Ingresso a fianco dell'Intesa"],
-    ["FINE DEL CONFLITTO", date.fine_guerra, "Armistizio"]
-  ];
-  document.getElementById("dateFacts").innerHTML = elementi.map(elemento =>
-    `<article class="fact-card"><span>${elemento[0]}</span><strong>${elemento[1]}</strong><small>${elemento[2]}</small></article>`
-  ).join("");
-}
-
-function mostraContesto(dati) {
-  const alleanze = dati.alleanze;
-  document.getElementById("intesaList").textContent = alleanze.triplice_intesa.join(", ") + ".";
-  document.getElementById("centralList").textContent = alleanze.potenze_centrali.join(", ") + ".";
-  const battaglie = dati.battaglie_principali;
-  document.getElementById("battleList").innerHTML = battaglie.map(battaglia =>
-    `<article class="battle-item"><span>${battaglia.anno}</span><strong>${battaglia.nome}</strong><small>${battaglia.luogo} · ${battaglia.risultato}</small></article>`
-  ).join("");
-}
-
-function mostraStatistiche(dati) {
-  const statistiche = dati.prima_guerra_mondiale.statistiche_generali;
-  inserisciTesto("mobilitati", statistiche.soldati_mobilitati);
-  inserisciTesto("morti", statistiche.soldati_morti);
-  inserisciTesto("feriti", statistiche.soldati_feriti);
-  inserisciTesto("prigionieri", statistiche.prigionieri_e_dispersi);
-
-  const paesi = dati.prima_guerra_mondiale.paesi;
-  aggiornaTabella(paesi);
-  creaGraficoPaesi(paesi, document.getElementById("metricSelect").value);
-
-  document.getElementById("metricSelect").addEventListener("change", evento => {
-    creaGraficoPaesi(paesi, evento.target.value);
+(() => {
+  'use strict';
+  const root = new URL('../', document.currentScript.src);
+  const dataUrl = name => new URL(`dati/${name}`, root).href;
+  const xhrJSON = url => new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open('GET', url, true);
+    request.onload = () => {
+      if (request.status >= 200 && request.status < 300) {
+        try { resolve(JSON.parse(request.responseText)); } catch (error) { reject(new Error(`JSON non valido: ${url}`)); }
+      } else reject(new Error(`Richiesta fallita (${request.status}): ${url}`));
+    };
+    request.onerror = () => reject(new Error(`Errore di rete: ${url}`));
+    request.send();
   });
-  document.getElementById("allianceFilter").addEventListener("change", evento => {
-    aggiornaTabella(paesi, evento.target.value);
-  });
-}
+  const fmt = n => new Intl.NumberFormat('it-IT').format(n);
+  const $ = id => document.getElementById(id);
+  const escapeHTML = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 
-function aggiornaTabella(paesi, filtro = "tutti") {
-  const filtrati = filtro === "tutti" ? paesi : paesi.filter(paese => paese.alleanza === filtro);
-  document.getElementById("countryTable").innerHTML = filtrati.map(paese => `
-    <tr>
-      <td>${paese.nome}</td><td>${paese.alleanza}</td>
-      <td>${formattaNumero(paese.soldati_mobilitati)}</td>
-      <td>${formattaNumero(paese.morti)}</td>
-      <td>${formattaNumero(paese.feriti)}</td>
-      <td>${formattaNumero(paese.prigionieri_dispersi)}</td>
-    </tr>`).join("");
-}
-
-function mostraCaporetto(dati) {
-  const battaglia = dati.battaglia_caporetto;
-  const eserciti = battaglia.eserciti;
-  document.getElementById("caporettoFacts").innerHTML = `
-    <article><span>INIZIO</span><strong>${battaglia.periodo.inizio}</strong></article>
-    <article><span>COMPLETAMENTO DELLA RITIRATA</span><strong>${battaglia.periodo.fine_della_ritirata}</strong></article>
-    <article><span>COMANDANTE ITALIANO</span><strong>${eserciti.italia.comandante_supremo}</strong></article>
-    <article><span>COMANDANTE 14ª ARMATA</span><strong>${eserciti.austro_tedeschi.comandante_14_armata}</strong></article>`;
-  creaCronologia(battaglia.cronologia_movimenti);
-
-  const perdite = battaglia.perdite_italiane;
-  const materiali = battaglia.perdite_materiali;
-  inserisciTesto("capMorti", perdite.morti);
-  inserisciTesto("capFeriti", perdite.feriti);
-  inserisciTesto("capPrigionieri", perdite.prigionieri);
-  inserisciTesto("artiglieria", materiali.pezzi_artiglieria);
-  inserisciTesto("fucili", materiali.fucili);
-  inserisciTesto("mitragliatrici", materiali.mitragliatrici);
-
-  document.getElementById("consequenceList").innerHTML = battaglia.conseguenze.map(voce =>
-    `<li>${voce}</li>`
-  ).join("");
-}
-
-function inizializzaMenu() {
-  const sidebar = document.getElementById("sidebar");
-  document.getElementById("menuToggle").addEventListener("click", () => sidebar.classList.toggle("open"));
-  document.querySelectorAll(".nav-link").forEach(link => {
-    link.addEventListener("click", () => {
-      document.querySelectorAll(".nav-link").forEach(voce => voce.classList.remove("active"));
-      link.classList.add("active");
-      sidebar.classList.remove("open");
-    });
-  });
-}
-
-async function avviaApplicazione() {
-  try {
-    // I tre servizi sono indipendenti e caricano i rispettivi JSON tramite XMLHttpRequest.
-    const risultati = await Promise.all([
-      caricaDatiGenerali(),
-      caricaPerdite(),
-      caricaCaporetto()
-    ]);
-
-    [datiGenerali, datiPerdite, datiCaporetto] = risultati;
-
-    mostraDate(datiGenerali);
-    mostraContesto(datiPerdite);
-    mostraStatistiche(datiGenerali);
-    mostraCaporetto(datiCaporetto);
-    inizializzaMenu();
-  } catch (errore) {
-    console.error(errore);
-    mostraErrore("Non è stato possibile caricare i dati. Avvia il progetto tramite un server locale.");
+  function showGeneral(data, losses) {
+    const event = data.evento;
+    $('overview').innerHTML = `<p>Il conflitto iniziò il <strong>${escapeHTML(event.inizio)}</strong> e terminò l’${escapeHTML(event.fine)}. Coinvolse gran parte del mondo e trasformò profondamente società e confini.</p><p>La scintilla fu l’assassinio dell’arciduca Francesco Ferdinando. La guerra di trincea, le nuove armi e la mobilitazione di massa causarono perdite senza precedenti.</p><div class="facts"><span class="fact">Durata: ${escapeHTML(event.durata)}</span><span class="fact">Teatri: ${escapeHTML(event.luogo)}</span><span class="fact">Pace: 28 giugno 1919</span></div>`;
+    const stats = losses.prima_guerra_mondiale.statistiche_generali;
+    const items = [['soldati_mobilitati','Soldati mobilitati'],['soldati_morti','Militari morti'],['soldati_feriti','Militari feriti'],['morti_civili_stimati','Morti civili stimati']];
+    $('global-stats').innerHTML = items.map(([key,label]) => `<div class="stat"><strong>${fmt(stats[key])}</strong><span>${label}</span></div>`).join('');
   }
-}
-
-avviaApplicazione();
+  function showCountries(data, alliance='Tutti') {
+    const countries = data.prima_guerra_mondiale.paesi.filter(c => alliance === 'Tutti' || c.alleanza === alliance);
+    const max = Math.max(...countries.map(c => c.soldati_mobilitati));
+    $('country-chart').innerHTML = countries.map(c => `<div class="country-row"><span>${escapeHTML(c.nome)}</span><div class="bar-pair" title="Mobilitati ${fmt(c.soldati_mobilitati)}; morti ${fmt(c.morti)}"><div class="bar-mobilitati" style="width:${100*c.soldati_mobilitati/max}%"></div><div class="bar-morti" style="width:${100*c.morti/max}%"></div></div><span class="country-values">${fmt(c.soldati_mobilitati)} / ${fmt(c.morti)}</span></div>`).join('') + '<div class="legend"><i></i>mobilitati <i></i>morti · valori assoluti</div>';
+  }
+  function showCaporetto(data) {
+    const battle = data.battaglia_caporetto, events = battle.cronologia_movimenti;
+    $('cap-intro').textContent = `La dodicesima battaglia dell’Isonzo iniziò il ${battle.periodo.inizio}. L’offensiva austro-tedesca sfondò le linee italiane e impose una ritirata fino al Piave, completata il ${battle.periodo.fine_della_ritirata}.`;
+    const maps = [['caporetto1.jpg','Cartina del fronte di Caporetto'],['caporetto.jpg','La ritirata italiana'],['movimenti-fronte.jpeg','Movimenti sul fronte']];
+    $('maps').innerHTML = maps.map(([file,caption]) => `<figure><img src="${new URL(`immagini/${file}`,root).href}" alt="${caption}" loading="lazy"><figcaption>${caption}</figcaption></figure>`).join('');
+    $('evento').innerHTML = events.map((e,i) => `<option value="${i}">${escapeHTML(e.data)} · ${escapeHTML(e.luogo)}</option>`).join('');
+    const renderEvent = () => { const e=events[Number($('evento').value)||0]; $('event-detail').innerHTML=`<div class="event-date">${escapeHTML(e.data)}</div><div><h4>${escapeHTML(e.luogo)}</h4><p><strong>${escapeHTML(e.movimento)}</strong></p><p>${escapeHTML(e.azione)}</p><p>${escapeHTML(e.risultato)}</p></div>`; };
+    $('evento').addEventListener('change',renderEvent); renderEvent();
+    const l=battle.perdite_italiane,m=battle.perdite_materiali;
+    $('losses').innerHTML=[[fmt(l.morti),'morti'],[fmt(l.feriti),'feriti'],[fmt(l.prigionieri),'prigionieri'],[fmt(m.pezzi_artiglieria),'pezzi d’artiglieria persi'],[fmt(m.fucili),'fucili persi'],[fmt(m.mitragliatrici),'mitragliatrici perse']].map(([n,label])=>`<div class="loss"><strong>${n}</strong><span>${label}</span></div>`).join('');
+  }
+  Promise.all([xhrJSON(dataUrl('dati1GM.json')),xhrJSON(dataUrl('morti1GM.json')),xhrJSON(dataUrl('cronologia_caporetto.json'))])
+    .then(([general,losses,caporetto])=>{showGeneral(general,losses);showCountries(losses);showCaporetto(caporetto);$('alleanza').addEventListener('change',e=>showCountries(losses,e.target.value));})
+    .catch(error=>{document.querySelectorAll('.loading').forEach(el=>el.textContent='Non è stato possibile caricare i dati. Apri questa pagina da GitHub Pages o da un server web statico e controlla che la cartella dati sia presente.');console.error(error);});
+})();
