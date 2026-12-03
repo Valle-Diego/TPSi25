@@ -1,46 +1,157 @@
-(() => {
-  'use strict';
-  const root = new URL('../', document.currentScript.src);
-  const dataUrl = name => new URL(`dati/${name}`, root).href;
-  const xhrJSON = url => new Promise((resolve, reject) => {
-    const request = new XMLHttpRequest();
-    request.open('GET', url, true);
-    request.onload = () => {
-      if (request.status >= 200 && request.status < 300) {
-        try { resolve(JSON.parse(request.responseText)); } catch (error) { reject(new Error(`JSON non valido: ${url}`)); }
-      } else reject(new Error(`Richiesta fallita (${request.status}): ${url}`));
-    };
-    request.onerror = () => reject(new Error(`Errore di rete: ${url}`));
-    request.send();
-  });
-  const fmt = n => new Intl.NumberFormat('it-IT').format(n);
-  const $ = id => document.getElementById(id);
-  const escapeHTML = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+var datiGenerali = null;
+var datiPerdite = null;
 
-  function showGeneral(data, losses) {
-    const event = data.evento;
-    $('overview').innerHTML = `<p>Il conflitto iniziò il <strong>${escapeHTML(event.inizio)}</strong> e terminò l’${escapeHTML(event.fine)}. Coinvolse gran parte del mondo e trasformò profondamente società e confini.</p><p>La scintilla fu l’assassinio dell’arciduca Francesco Ferdinando. La guerra di trincea, le nuove armi e la mobilitazione di massa causarono perdite senza precedenti.</p><div class="facts"><span class="fact">Durata: ${escapeHTML(event.durata)}</span><span class="fact">Teatri: ${escapeHTML(event.luogo)}</span><span class="fact">Pace: 28 giugno 1919</span></div>`;
-    const stats = losses.prima_guerra_mondiale.statistiche_generali;
-    const items = [['soldati_mobilitati','Soldati mobilitati'],['soldati_morti','Militari morti'],['soldati_feriti','Militari feriti'],['morti_civili_stimati','Morti civili stimati']];
-    $('global-stats').innerHTML = items.map(([key,label]) => `<div class="stat"><strong>${fmt(stats[key])}</strong><span>${label}</span></div>`).join('');
+function caricaJSON(nomeFile, funzione, idErrore) {
+  var richiesta = new XMLHttpRequest();
+  richiesta.open("GET", "./dati/" + nomeFile, true);
+
+  richiesta.onload = function () {
+    if (richiesta.status == 200) {
+      try {
+        var dati = JSON.parse(richiesta.responseText);
+        funzione(dati);
+      } catch (errore) {
+        document.getElementById(idErrore).textContent = "Il file " + nomeFile + " non contiene dati validi.";
+      }
+    } else {
+      document.getElementById(idErrore).textContent = "Non è stato possibile caricare " + nomeFile + ".";
+    }
+  };
+
+  richiesta.onerror = function () {
+    document.getElementById(idErrore).textContent = "Errore di collegamento durante il caricamento dei dati.";
+  };
+
+  richiesta.send();
+}
+
+function mostraIntroduzione() {
+  if (datiGenerali == null || datiPerdite == null) {
+    return;
   }
-  function showCountries(data, alliance='Tutti') {
-    const countries = data.prima_guerra_mondiale.paesi.filter(c => alliance === 'Tutti' || c.alleanza === alliance);
-    const max = Math.max(...countries.map(c => c.soldati_mobilitati));
-    $('country-chart').innerHTML = countries.map(c => `<div class="country-row"><span>${escapeHTML(c.nome)}</span><div class="bar-pair" title="Mobilitati ${fmt(c.soldati_mobilitati)}; morti ${fmt(c.morti)}"><div class="bar-mobilitati" style="width:${100*c.soldati_mobilitati/max}%"></div><div class="bar-morti" style="width:${100*c.morti/max}%"></div></div><span class="country-values">${fmt(c.soldati_mobilitati)} / ${fmt(c.morti)}</span></div>`).join('') + '<div class="legend"><i></i>mobilitati <i></i>morti · valori assoluti</div>';
+
+  var evento = datiGenerali.evento;
+  var testo = "<p>Il conflitto iniziò il <strong>" + evento.inizio + "</strong> e terminò l'" + evento.fine + ". ";
+  testo += "Coinvolse gran parte del mondo e trasformò profondamente società e confini.</p>";
+  testo += "<p>La scintilla fu l'assassinio dell'arciduca Francesco Ferdinando. La guerra di trincea, le nuove armi e la mobilitazione di massa causarono perdite senza precedenti.</p>";
+  testo += "<div class=\"facts\">";
+  testo += "<span class=\"fact\">Durata: " + evento.durata + "</span>";
+  testo += "<span class=\"fact\">Teatri: " + evento.luogo + "</span>";
+  testo += "<span class=\"fact\">Pace: 28 giugno 1919</span></div>";
+  document.getElementById("overview").innerHTML = testo;
+
+  var statistiche = datiPerdite.prima_guerra_mondiale.statistiche_generali;
+  var etichette = ["Soldati mobilitati", "Militari morti", "Militari feriti", "Morti civili stimati"];
+  var valori = [statistiche.soldati_mobilitati, statistiche.soldati_morti, statistiche.soldati_feriti, statistiche.morti_civili_stimati];
+  var htmlStatistiche = "";
+
+  for (var i = 0; i < etichette.length; i++) {
+    htmlStatistiche += "<div class=\"stat\"><strong>" + valori[i].toLocaleString("it-IT") + "</strong>";
+    htmlStatistiche += "<span>" + etichette[i] + "</span></div>";
   }
-  function showCaporetto(data) {
-    const battle = data.battaglia_caporetto, events = battle.cronologia_movimenti;
-    $('cap-intro').textContent = `La dodicesima battaglia dell’Isonzo iniziò il ${battle.periodo.inizio}. L’offensiva austro-tedesca sfondò le linee italiane e impose una ritirata fino al Piave, completata il ${battle.periodo.fine_della_ritirata}.`;
-    const maps = [['caporetto1.jpg','Cartina del fronte di Caporetto'],['caporetto.jpg','La ritirata italiana'],['movimenti-fronte.jpeg','Movimenti sul fronte']];
-    $('maps').innerHTML = maps.map(([file,caption]) => `<figure><img src="${new URL(`immagini/${file}`,root).href}" alt="${caption}" loading="lazy"><figcaption>${caption}</figcaption></figure>`).join('');
-    $('evento').innerHTML = events.map((e,i) => `<option value="${i}">${escapeHTML(e.data)} · ${escapeHTML(e.luogo)}</option>`).join('');
-    const renderEvent = () => { const e=events[Number($('evento').value)||0]; $('event-detail').innerHTML=`<div class="event-date">${escapeHTML(e.data)}</div><div><h4>${escapeHTML(e.luogo)}</h4><p><strong>${escapeHTML(e.movimento)}</strong></p><p>${escapeHTML(e.azione)}</p><p>${escapeHTML(e.risultato)}</p></div>`; };
-    $('evento').addEventListener('change',renderEvent); renderEvent();
-    const l=battle.perdite_italiane,m=battle.perdite_materiali;
-    $('losses').innerHTML=[[fmt(l.morti),'morti'],[fmt(l.feriti),'feriti'],[fmt(l.prigionieri),'prigionieri'],[fmt(m.pezzi_artiglieria),'pezzi d’artiglieria persi'],[fmt(m.fucili),'fucili persi'],[fmt(m.mitragliatrici),'mitragliatrici perse']].map(([n,label])=>`<div class="loss"><strong>${n}</strong><span>${label}</span></div>`).join('');
+
+  document.getElementById("global-stats").innerHTML = htmlStatistiche;
+}
+
+function mostraPaesi() {
+  var paesi = datiPerdite.prima_guerra_mondiale.paesi;
+  var alleanza = document.getElementById("alleanza").value;
+  var massimo = 0;
+  var i;
+
+  for (i = 0; i < paesi.length; i++) {
+    if (alleanza == "Tutti" || paesi[i].alleanza == alleanza) {
+      if (paesi[i].soldati_mobilitati > massimo) {
+        massimo = paesi[i].soldati_mobilitati;
+      }
+    }
   }
-  Promise.all([xhrJSON(dataUrl('dati1GM.json')),xhrJSON(dataUrl('morti1GM.json')),xhrJSON(dataUrl('cronologia_caporetto.json'))])
-    .then(([general,losses,caporetto])=>{showGeneral(general,losses);showCountries(losses);showCaporetto(caporetto);$('alleanza').addEventListener('change',e=>showCountries(losses,e.target.value));})
-    .catch(error=>{document.querySelectorAll('.loading').forEach(el=>el.textContent='Non è stato possibile caricare i dati. Apri questa pagina da GitHub Pages o da un server web statico e controlla che la cartella dati sia presente.');console.error(error);});
-})();
+
+  var html = "";
+  for (i = 0; i < paesi.length; i++) {
+    var paese = paesi[i];
+    if (alleanza == "Tutti" || paese.alleanza == alleanza) {
+      var larghezzaMobilitati = 100 * paese.soldati_mobilitati / massimo;
+      var larghezzaMorti = 100 * paese.morti / massimo;
+      html += "<div class=\"country-row\"><span>" + paese.nome + "</span>";
+      html += "<div class=\"bar-pair\" title=\"Mobilitati " + paese.soldati_mobilitati.toLocaleString("it-IT") + "; morti " + paese.morti.toLocaleString("it-IT") + "\">";
+      html += "<div class=\"bar-mobilitati\" style=\"width:" + larghezzaMobilitati + "%\"></div>";
+      html += "<div class=\"bar-morti\" style=\"width:" + larghezzaMorti + "%\"></div></div>";
+      html += "<span class=\"country-values\">" + paese.soldati_mobilitati.toLocaleString("it-IT") + " / " + paese.morti.toLocaleString("it-IT") + "</span></div>";
+    }
+  }
+
+  html += "<div class=\"legend\"><i></i>mobilitati <i></i>morti · valori assoluti</div>";
+  document.getElementById("country-chart").innerHTML = html;
+}
+
+function mostraEvento() {
+  var eventi = datiCaporetto.battaglia_caporetto.cronologia_movimenti;
+  var numero = Number(document.getElementById("evento").value);
+  var evento = eventi[numero];
+  var html = "<div class=\"event-date\">" + evento.data + "</div><div>";
+  html += "<h4>" + evento.luogo + "</h4>";
+  html += "<p><strong>" + evento.movimento + "</strong></p>";
+  html += "<p>" + evento.azione + "</p><p>" + evento.risultato + "</p></div>";
+  document.getElementById("event-detail").innerHTML = html;
+}
+
+function mostraCaporetto(dati) {
+  datiCaporetto = dati;
+  var battaglia = dati.battaglia_caporetto;
+  var cronologia = battaglia.cronologia_movimenti;
+
+  document.getElementById("cap-intro").textContent = "La dodicesima battaglia dell'Isonzo iniziò il " + battaglia.periodo.inizio + ". L'offensiva austro-tedesca sfondò le linee italiane e impose una ritirata fino al Piave, completata il " + battaglia.periodo.fine_della_ritirata + ".";
+
+  var nomiImmagini = ["caporetto1.jpg", "caporetto.jpg", "movimenti-fronte.jpeg"];
+  var descrizioni = ["Cartina del fronte di Caporetto", "La ritirata italiana", "Movimenti sul fronte"];
+  var htmlImmagini = "";
+
+  for (var i = 0; i < nomiImmagini.length; i++) {
+    htmlImmagini += "<figure><img src=\"./immagini/" + nomiImmagini[i] + "\" alt=\"" + descrizioni[i] + "\" loading=\"lazy\">";
+    htmlImmagini += "<figcaption>" + descrizioni[i] + "</figcaption></figure>";
+  }
+  document.getElementById("maps").innerHTML = htmlImmagini;
+
+  var menuEventi = document.getElementById("evento");
+  var htmlEventi = "";
+  for (i = 0; i < cronologia.length; i++) {
+    htmlEventi += "<option value=\"" + i + "\">" + cronologia[i].data + " · " + cronologia[i].luogo + "</option>";
+  }
+  menuEventi.innerHTML = htmlEventi;
+  menuEventi.onchange = mostraEvento;
+  mostraEvento();
+
+  var morti = battaglia.perdite_italiane;
+  var materiali = battaglia.perdite_materiali;
+  var valoriPerdite = [morti.morti, morti.feriti, morti.prigionieri, materiali.pezzi_artiglieria, materiali.fucili, materiali.mitragliatrici];
+  var etichettePerdite = ["morti", "feriti", "prigionieri", "pezzi d'artiglieria persi", "fucili persi", "mitragliatrici perse"];
+  var htmlPerdite = "";
+
+  for (i = 0; i < valoriPerdite.length; i++) {
+    htmlPerdite += "<div class=\"loss\"><strong>" + valoriPerdite[i].toLocaleString("it-IT") + "</strong>";
+    htmlPerdite += "<span>" + etichettePerdite[i] + "</span></div>";
+  }
+  document.getElementById("losses").innerHTML = htmlPerdite;
+}
+
+var datiCaporetto = null;
+
+caricaJSON("dati1GM.json", function (dati) {
+  datiGenerali = dati;
+  mostraIntroduzione();
+}, "overview");
+
+caricaJSON("morti1GM.json", function (dati) {
+  datiPerdite = dati;
+  mostraIntroduzione();
+  mostraPaesi();
+}, "global-stats");
+
+caricaJSON("cronologia_caporetto.json", mostraCaporetto, "cap-intro");
+
+document.getElementById("alleanza").onchange = function () {
+  if (datiPerdite != null) {
+    mostraPaesi();
+  }
+};

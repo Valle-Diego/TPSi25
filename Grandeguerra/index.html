@@ -4,19 +4,79 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Web app didattica sulla Prima Guerra Mondiale e la battaglia di Caporetto.">
-  <title>La Grande Guerra — 1914–1918</title>
+  <title>La Grande Guerra — 1914-1918</title>
   <link rel="stylesheet" href="./css/style.css">
   <script src="./js/app.js" defer></script>
 </head>
 <body>
   <header class="topbar"><a class="brand" href="#inizio">LA GRANDE GUERRA <span>1914 — 1918</span></a><nav aria-label="Navigazione principale"><a href="#guerra">La guerra</a><a href="#dati">I numeri</a><a href="#caporetto">Caporetto</a><a href="#fonti">Fonti</a></nav></header>
   <main>
-    <section class="hero" id="inizio"><div class="hero-copy"><p class="eyebrow">Storia · dati · battaglie</p><h1>La Grande<br><em>Guerra</em></h1><p>Un percorso interattivo attraverso il primo conflitto mondiale, i suoi numeri e la ritirata di Caporetto.</p><a class="button" href="#guerra">Esplora il percorso <span>↓</span></a></div><div class="hero-image" role="img" aria-label="Carta storica dei movimenti delle truppe"><span>IL FRONTE ITALIANO · 1917</span></div></section>
-    <section class="intro section" id="guerra"><div class="section-heading"><p class="eyebrow">01 / Il conflitto</p><h2>Una guerra che<br><em>cambiò il mondo</em></h2></div><div class="intro-content" id="overview"><p class="loading">Caricamento dei dati…</p></div></section>
-    <section class="stats section" id="dati"><div class="section-heading"><p class="eyebrow">02 / Il costo umano</p><h2>La guerra<br><em>in numeri</em></h2></div><div id="global-stats" class="stat-grid"></div><div class="chart-head"><h3>Mobilitati e perdite per Paese</h3><label for="alleanza">Schieramento <select id="alleanza"><option value="Tutti">Tutti</option><option value="Intesa">Intesa</option><option value="Potenze centrali">Potenze centrali</option></select></label></div><div id="country-chart" class="country-chart" aria-live="polite"></div><p class="note">I dati sono stime storiche raccolte nei file del progetto. Le categorie di perdita possono sovrapporsi o seguire criteri diversi secondo le fonti.</p></section>
-    <section class="caporetto section" id="caporetto"><div class="section-heading"><p class="eyebrow">03 / Fronte italiano</p><h2>La ritirata<br><em>di Caporetto</em></h2><p id="cap-intro"></p></div><div class="map-gallery" id="maps"></div><div class="timeline-head"><h3>Dal 24 ottobre al 9 novembre 1917</h3><label for="evento">Tappa <select id="evento"></select></label></div><article id="event-detail" class="event-detail"></article><div class="losses" id="losses"></div></section>
-    <section class="sources section" id="fonti"><p class="eyebrow">04 / Approfondimenti</p><h2>Fonti e<br><em>materiali</em></h2><p>Le statistiche e la cronologia visualizzate provengono dai tre file JSON allegati al progetto. Per l'inquadramento storico della battaglia:</p><a href="https://www.artericerca.com/Pubblicazioni/La%20Battaglia%20di%20Caporetto%201917.htm" target="_blank" rel="noopener noreferrer">La Battaglia di Caporetto 1917 — ArteRicerca ↗</a><p class="small">Altri riferimenti indicati nel progetto originale: Library of Congress; Encyclopaedia Britannica; United States Holocaust Memorial Museum.</p></section>
+    <section class="hero" id="inizio">
+      <div class="hero-copy">
+        <p class="eyebrow">Storia · dati · battaglie</p>
+        <h1>La Grande<br><em>Guerra</em></h1>
+        <p>Un percorso interattivo attraverso il primo conflitto mondiale, i suoi numeri e la ritirata di Caporetto.</p>
+        <a class="button" href="#guerra">Esplora il percorso <span>↓</span></a>
+      </div>
+      <div class="hero-image" role="img" aria-label="Carta storica dei movimenti delle truppe">
+        <span>IL FRONTE ITALIANO · 1917</span>
+      </div>
+    </section>
+    <section class="intro section" id="guerra">
+      <div class="section-heading">
+        <p class="eyebrow">01 / Il conflitto</p>
+        <h2>Una guerra che<br><em>cambiò il mondo</em></h2>
+      </div>
+      <div class="intro-content" id="overview">
+        <p class="loading">Caricamento dei dati…</p>
+      </div>
+    </section>
+    <section class="stats section" id="dati">
+      <div class="section-heading">
+        <p class="eyebrow">02 / Il costo umano</p>
+        <h2>La guerra<br><em>in numeri</em></h2>
+      </div>
+      <div id="global-stats" class="stat-grid"></div>
+      <div class="chart-head">
+        <h3>Mobilitati e perdite per Paese</h3>
+        <label for="alleanza">Schieramento
+          <select id="alleanza">
+            <option value="Tutti">Tutti</option>
+            <option value="Intesa">Intesa</option>
+            <option value="Potenze centrali">Potenze centrali</option>
+          </select>
+        </label>
+      </div>
+      <div id="country-chart" class="country-chart" aria-live="polite"></div>
+      <p class="note">I dati sono stime storiche raccolte nei file del progetto. Le categorie di perdita possono sovrapporsi o seguire criteri diversi secondo le fonti.</p>
+    </section>
+    <section class="caporetto section" id="caporetto">
+      <div class="section-heading">
+        <p class="eyebrow">03 / Fronte italiano</p>
+        <h2>La ritirata<br><em>di Caporetto</em></h2>
+        <p id="cap-intro"></p>
+      </div>
+      <div class="map-gallery" id="maps"></div>
+      <div class="timeline-head">
+        <h3>Dal 24 ottobre al 9 novembre 1917</h3>
+        <label for="evento">Tappa
+          <select id="evento"></select>
+        </label>
+      </div>
+      <article id="event-detail" class="event-detail"></article>
+      <div class="losses" id="losses"></div>
+    </section>
+    <section class="sources section" id="fonti">
+      <p class="eyebrow">04 / Approfondimenti</p>
+      <h2>Fonti e<br><em>materiali</em></h2>
+      <p>Le statistiche e la cronologia visualizzate provengono dai tre file JSON allegati al progetto. Per l'inquadramento storico della battaglia:</p>
+      <a href="https://www.artericerca.com/Pubblicazioni/La%20Battaglia%20di%20Caporetto%201917.htm" target="_blank" rel="noopener noreferrer">La Battaglia di Caporetto 1917 — ArteRicerca ↗</a>
+      <p class="small">Altri riferimenti indicati nel progetto originale: Library of Congress; Encyclopaedia Britannica; United States Holocaust Memorial Museum.</p>
+    </section>
   </main>
-  <footer><span>LA GRANDE GUERRA · 1914—1918</span><a href="#inizio">Torna all'inizio ↑</a></footer>
+  <footer>
+    <span>LA GRANDE GUERRA · 1914—1918</span>
+    <a href="#inizio">Torna all'inizio ↑</a>
+  </footer>
 </body>
 </html>
